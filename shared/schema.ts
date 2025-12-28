@@ -12,6 +12,15 @@ export const complaints = pgTable("complaints", {
   patientName: text("patient_name").notNull(),
   description: text("description").notNull(), // Raw complaints
   
+  // Required Health Information
+  age: integer("age").notNull(), // Patient age in years
+  sex: text("sex", { enum: ["male", "female", "prefer_not_to_say"] }).notNull(), // Patient sex/gender
+  
+  // Optional Administrative Information
+  hospitalFolderNumber: text("hospital_folder_number"),
+  healthInsuranceProvider: text("health_insurance_provider"),
+  healthInsuranceNumber: text("health_insurance_number"),
+  
   // Structured Intake Fields
   chiefComplaint: text("chief_complaint"),
   symptoms: jsonb("symptoms").default([]), // Array of symptoms
@@ -61,7 +70,10 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
   riskFlags: true,
   nurseReviewedAt: true,
   doctorReviewedAt: true
-});
+}).refine(
+  (data) => data.age > 0 && data.age <= 150,
+  { message: "Age must be between 1 and 150", path: ["age"] }
+);
 
 export const updateComplaintSchema = createInsertSchema(complaints).pick({
   assignedUrgency: true,

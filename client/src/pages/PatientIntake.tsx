@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { CheckCircle2, Loader2, AlertCircle, Heart } from "lucide-react";
 
@@ -19,7 +20,12 @@ export default function PatientIntake() {
     resolver: zodResolver(insertComplaintSchema),
     defaultValues: {
       patientName: "",
+      age: "",
+      sex: "",
       description: "",
+      hospitalFolderNumber: "",
+      healthInsuranceProvider: "",
+      healthInsuranceNumber: "",
     },
   });
 
@@ -33,8 +39,24 @@ export default function PatientIntake() {
       subtitle: "We're here to help. Tell us about your symptoms in your own words.",
       nameLabel: "Your Name",
       namePlaceholder: "Enter your full name",
+      ageLabel: "Age",
+      agePlaceholder: "Enter your age",
+      sexLabel: "Sex/Gender",
+      sexPlaceholder: "Select an option",
+      sexMale: "Male",
+      sexFemale: "Female",
+      sexPrefer: "Prefer not to say",
       symptomsLabel: "Tell us what's happening",
       symptomsPlaceholder: "Tell us what brought you here today. Describe how you feel, when it started, and what's worrying you most.",
+      requiredSection: "Health Information (Required)",
+      optionalSection: "Administrative Information (Optional)",
+      optionalNote: "Can be completed later if needed",
+      folderLabel: "Hospital Folder Number",
+      folderPlaceholder: "Leave blank if not available",
+      insuranceProviderLabel: "Health Insurance Provider Name",
+      insuranceProviderPlaceholder: "e.g., Blue Cross, Aetna",
+      insuranceNumberLabel: "Health Insurance Number",
+      insuranceNumberPlaceholder: "Leave blank if not available",
       submitBtn: "Submit My Information",
       submittingBtn: "Organizing your symptoms for the care team...",
       completeTitle: "Check-in Complete",
@@ -49,8 +71,24 @@ export default function PatientIntake() {
       subtitle: "We ready to help you. Tell us wetin dey pain you in your own way.",
       nameLabel: "Your Name",
       namePlaceholder: "Put your full name",
+      ageLabel: "How Old Are You",
+      agePlaceholder: "Put your age",
+      sexLabel: "Man or Woman",
+      sexPlaceholder: "Pick one",
+      sexMale: "Man",
+      sexFemale: "Woman",
+      sexPrefer: "I no want say",
       symptomsLabel: "Tell us wetin happen",
       symptomsPlaceholder: "Tell us wetin bring you come here today. Talk about how you dey feel, when e start, and wetin dey worry you.",
+      requiredSection: "Your Health Information (Must Give)",
+      optionalSection: "Hospital Information (Can Give Later)",
+      optionalNote: "Can be done later if you no have am now",
+      folderLabel: "Hospital Folder Number",
+      folderPlaceholder: "If you no get am, leave am empty",
+      insuranceProviderLabel: "Insurance Company Name",
+      insuranceProviderPlaceholder: "Wetin insurance you get",
+      insuranceNumberLabel: "Insurance Number",
+      insuranceNumberPlaceholder: "If you no get am, leave am empty",
       submitBtn: "Send My Information",
       submittingBtn: "We dey organize your symptoms for doctors...",
       completeTitle: "You Don Check In",
@@ -156,45 +194,170 @@ export default function PatientIntake() {
           <CardContent className="pt-8">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                {/* Name Field */}
-                <FormField
-                  control={form.control}
-                  name="patientName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base text-slate-700 font-semibold">{t.nameLabel}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t.namePlaceholder}
-                          className="h-12 bg-blue-50 border-blue-200 focus:bg-white focus:border-green-500 transition-all text-base placeholder:text-slate-400"
-                          data-testid="input-patient-name"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-sm" />
-                    </FormItem>
-                  )}
-                />
+                {/* REQUIRED HEALTH INFORMATION SECTION */}
+                <div>
+                  <div className="mb-4">
+                    <h3 className="text-lg font-bold text-slate-900 mb-1">{t.requiredSection}</h3>
+                    <p className="text-xs text-slate-500">These fields help us prioritize your care safely</p>
+                  </div>
+                  <div className="space-y-5 bg-blue-50 p-5 rounded-xl border border-blue-200">
+                    {/* Name Field */}
+                    <FormField
+                      control={form.control}
+                      name="patientName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.nameLabel}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={t.namePlaceholder}
+                              className="h-12 bg-white border-slate-300 focus:border-green-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="input-patient-name"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
 
-                {/* Symptoms Field */}
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base text-slate-700 font-semibold">{t.symptomsLabel}</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={t.symptomsPlaceholder}
-                          className="min-h-[200px] resize-none bg-blue-50 border-blue-200 focus:bg-white focus:border-green-500 transition-all text-base placeholder:text-slate-400"
-                          data-testid="textarea-symptoms"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-sm" />
-                    </FormItem>
-                  )}
-                />
+                    {/* Age Field */}
+                    <FormField
+                      control={form.control}
+                      name="age"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.ageLabel}</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="1"
+                              max="150"
+                              placeholder={t.agePlaceholder}
+                              className="h-12 bg-white border-slate-300 focus:border-green-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="input-age"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Sex/Gender Field */}
+                    <FormField
+                      control={form.control}
+                      name="sex"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.sexLabel}</FormLabel>
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <FormControl>
+                              <SelectTrigger className="h-12 bg-white border-slate-300 focus:border-green-500">
+                                <SelectValue placeholder={t.sexPlaceholder} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="male">{t.sexMale}</SelectItem>
+                              <SelectItem value="female">{t.sexFemale}</SelectItem>
+                              <SelectItem value="prefer_not_to_say">{t.sexPrefer}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Symptoms Field */}
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.symptomsLabel}</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder={t.symptomsPlaceholder}
+                              className="min-h-[160px] resize-none bg-white border-slate-300 focus:border-green-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="textarea-symptoms"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {/* OPTIONAL ADMINISTRATIVE INFORMATION SECTION */}
+                <div>
+                  <div className="mb-4">
+                    <h3 className="text-lg font-bold text-slate-900 mb-1">{t.optionalSection}</h3>
+                    <p className="text-xs text-slate-500">{t.optionalNote}</p>
+                  </div>
+                  <div className="space-y-5 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    {/* Hospital Folder Number */}
+                    <FormField
+                      control={form.control}
+                      name="hospitalFolderNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.folderLabel}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={t.folderPlaceholder}
+                              className="h-12 bg-white border-slate-300 focus:border-blue-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="input-folder-number"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Insurance Provider */}
+                    <FormField
+                      control={form.control}
+                      name="healthInsuranceProvider"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.insuranceProviderLabel}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={t.insuranceProviderPlaceholder}
+                              className="h-12 bg-white border-slate-300 focus:border-blue-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="input-insurance-provider"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Insurance Number */}
+                    <FormField
+                      control={form.control}
+                      name="healthInsuranceNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base text-slate-700 font-semibold">{t.insuranceNumberLabel}</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={t.insuranceNumberPlaceholder}
+                              className="h-12 bg-white border-slate-300 focus:border-blue-500 transition-all text-base placeholder:text-slate-400"
+                              data-testid="input-insurance-number"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-sm" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
 
                 {/* Submit Button */}
                 <div className="pt-4">
