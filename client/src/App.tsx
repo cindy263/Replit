@@ -10,7 +10,7 @@ import Home from "@/pages/Home";
 import PatientIntake from "@/pages/PatientIntake";
 import NurseDashboard from "@/pages/NurseDashboard";
 import DoctorDashboard from "@/pages/DoctorDashboard";
-import OperationsManager from "@/pages/OperationsManager";
+import ProtectedOperations from "@/pages/ProtectedOperations";
 
 function Router() {
   return (
@@ -20,7 +20,7 @@ function Router() {
         <Route path="/patient" component={PatientIntake} />
         <Route path="/nurse" component={NurseDashboard} />
         <Route path="/doctor" component={DoctorDashboard} />
-        <Route path="/operations" component={OperationsManager} />
+        <Route path="/operations" component={ProtectedOperations} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

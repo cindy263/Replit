@@ -1,13 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, Clock, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Activity, Users, Clock, AlertCircle, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function OperationsManager() {
+  const { logout } = useAuth();
+  const [, setLocation] = useLocation();
   const { data: stats, isLoading } = useQuery({
     queryKey: ["/api/operations/stats"],
     refetchInterval: 5000,
   });
+
+  const handleLogout = () => {
+    logout();
+    setLocation("/");
+  };
 
   if (isLoading) {
     return <div className="p-8 text-center">Loading operations data...</div>;
@@ -20,10 +30,20 @@ export default function OperationsManager() {
   return (
     <div className="min-h-screen bg-background p-8">
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Header */}
-        <div>
-          <h1 className="text-4xl font-bold" data-testid="text-title">Hospital Operations Dashboard</h1>
-          <p className="text-muted-foreground mt-2">Patient Flow & Wait Time Management</p>
+        {/* Header with Logout */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold" data-testid="text-title">Hospital Operations Dashboard</h1>
+            <p className="text-muted-foreground mt-2">Patient Flow & Wait Time Management</p>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
         </div>
 
         {/* Key Metrics Grid */}
