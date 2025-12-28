@@ -11,6 +11,22 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL
 });
 
+// Emergency Red Flags Knowledge Base (RAG)
+const EMERGENCY_RED_FLAGS = [
+  "altered mental status",
+  "difficulty breathing",
+  "severe chest pain",
+  "loss of consciousness",
+  "severe allergic reaction",
+  "uncontrolled bleeding",
+  "acute stroke symptoms",
+  "severe abdominal pain",
+  "severe shock",
+  "poisoning or overdose",
+  "severe trauma",
+  "thunderclap headache"
+];
+
 // Clinical protocols for context (Small-scale RAG / Context Injection)
 const CLINICAL_PROTOCOLS = `
 TRIAGE PROTOCOLS:
@@ -40,10 +56,75 @@ TRIAGE PROTOCOLS:
    - LOW: <38C, otherwise well.
 
 GENERAL RULE: Any altered mental status or difficulty breathing is CRITICAL.
+
+EMERGENCY RED FLAGS:
+${EMERGENCY_RED_FLAGS.map(flag => `- ${flag}`).join('\n')}
 `;
 
 import { registerChatRoutes } from "./replit_integrations/chat";
 import { registerImageRoutes } from "./replit_integrations/image";
+
+// Deterministic Triage Function
+function determineTriage(
+  aiUrgency: string,
+  riskFlags: string[],
+  symptoms: string[],
+  confidenceLevel: string,
+  emergencyFlagsDetected: string[]
+): {
+  triageCategory: "routine" | "priority" | "emergency";
+  reason: string;
+} {
+  // Rule 1: If any Emergency Red Flag is detected → Emergency
+  if (emergencyFlagsDetected.length > 0) {
+    return {
+      triageCategory: "emergency",
+      reason: `Emergency red flags detected: ${emergencyFlagsDetected.join(", ")}`
+    };
+  }
+
+  // Rule 2: If multiple Priority symptoms exist → Priority
+  const prioritySymptoms = symptoms.filter(s => 
+    ["severe", "acute", "high fever", "difficulty breathing", "chest pain", "abdominal pain"].some(p => s.toLowerCase().includes(p))
+  );
+  if (prioritySymptoms.length >= 2) {
+    return {
+      triageCategory: "priority",
+      reason: "Multiple priority symptoms detected"
+    };
+  }
+
+  // Rule 3: If symptoms are mild and long-standing → Routine
+  const isMild = symptoms.every(s => !["severe", "acute", "emergency"].some(p => s.toLowerCase().includes(p)));
+  const isLongStanding = riskFlags.length === 0 || aiUrgency === "low";
+  if (isMild && isLongStanding) {
+    return {
+      triageCategory: "routine",
+      reason: "Mild symptoms, long-standing complaint"
+    };
+  }
+
+  // Rule 4: If confidence_level is Low → Default to Priority for safety
+  if (confidenceLevel === "low") {
+    return {
+      triageCategory: "priority",
+      reason: "Low AI confidence - escalating for nurse review"
+    };
+  }
+
+  // Default based on AI urgency
+  if (aiUrgency === "critical" || aiUrgency === "high") {
+    return {
+      triageCategory: "priority",
+      reason: "AI assessment suggests priority triage"
+    };
+  }
+
+  return {
+    triageCategory: "routine",
+    reason: "Standard triage assessment"
+  };
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -72,9 +153,13 @@ export async function registerRoutes(
       const input = api.complaints.create.input.parse(req.body);
       
       // AI Processing
-      let summary = "AI processing failed";
-      let riskAnalysis = "AI processing failed";
+      let summary = "Unable to process";
+      let riskAnalysis = "Unable to process";
       let recommendedUrgency = "medium"; // Default
+      let confidenceLevel = "medium";
+      let extractedSymptoms: string[] = [];
+      let extractedRiskFlags: string[] = [];
+      let emergencyFlagsDetected: string[] = [];
 
       try {
         const response = await openai.chat.completions.create({
@@ -89,10 +174,17 @@ export async function registerRoutes(
               {
                 "summary": "Concise clinical summary of the patient's complaint",
                 "risk_analysis": "Identification of possible risk indicators based on protocols",
-                "urgency": "one of [low, medium, high, critical]"
+                "urgency": "one of [low, medium, high, critical]",
+                "confidence_level": "one of [low, medium, high]",
+                "symptoms": ["symptom1", "symptom2"],
+                "risk_flags": ["flag1", "flag2"],
+                "emergency_flags": ["flag1"] or empty array
               }
               
-              Do NOT diagnose. Do NOT recommend treatments. strictly strictly purely decision support.`
+              For emergency_flags, ONLY include flags from this list if present:
+              ${EMERGENCY_RED_FLAGS.map(f => `- ${f}`).join('\n')}
+              
+              Do NOT diagnose. Do NOT recommend treatments. Provide ONLY decision support.`
             },
             {
               role: "user",
@@ -107,17 +199,35 @@ export async function registerRoutes(
           const result = JSON.parse(content);
           summary = result.summary;
           riskAnalysis = result.risk_analysis;
-          recommendedUrgency = result.urgency;
+          recommendedUrgency = result.urgency || "medium";
+          confidenceLevel = result.confidence_level || "medium";
+          extractedSymptoms = result.symptoms || [];
+          extractedRiskFlags = result.risk_flags || [];
+          emergencyFlagsDetected = result.emergency_flags || [];
         }
       } catch (error) {
         console.error("OpenAI API Error:", error);
       }
 
+      // Apply Deterministic Triage Rules
+      const triageDecision = determineTriage(
+        recommendedUrgency,
+        extractedRiskFlags,
+        extractedSymptoms,
+        confidenceLevel,
+        emergencyFlagsDetected
+      );
+
       const complaint = await storage.createComplaint({
         ...input,
         summary,
         riskAnalysis,
-        recommendedUrgency
+        recommendedUrgency,
+        confidenceLevel,
+        symptoms: extractedSymptoms,
+        riskFlags: extractedRiskFlags,
+        triageCategory: triageDecision.triageCategory,
+        emergencyFlagsDetected
       });
       
       res.status(201).json(complaint);
@@ -144,9 +254,6 @@ export async function registerRoutes(
           field: err.errors[0].path.join('.'),
         });
       }
-      // Check for not found in storage if needed, but storage throws? or returns undefined?
-      // Assuming storage updates existing, if not found handled there or we check first.
-      // Simple implementation:
       res.status(500).json({ message: "Update failed" });
     }
   });

@@ -1,0 +1,97 @@
+
+---
+
+### 7. Deterministic Triage Rules (MUST OVERRIDE AI)
+
+Implement these rules **after** AI output:
+
+1. If any Emergency Red Flag is detected → triage_category = "Emergency"
+2. If multiple Priority symptoms exist → triage_category = "Priority"
+3. If symptoms are mild and long-standing → triage_category = "Routine"
+4. If confidence_level is Low → require nurse review before queue assignment
+5. Nurse override always takes final precedence
+
+---
+
+### 8. UI Requirements
+
+#### Patient Screen
+- Text area for symptom entry
+- Submit button
+- Processing state
+
+#### Nurse Dashboard
+- AI-generated summary
+- Suggested triage category
+- Accept / Edit / Override buttons
+
+#### Doctor View
+- Read-only structured intake summary
+
+Keep UI minimal and functional.
+
+---
+
+### 9. Tech Constraints
+
+- Use JavaScript or TypeScript
+- Use a simple backend (e.g., Express or FastAPI equivalent)
+- Use a lightweight vector store (local or in-memory is fine)
+- Store nurse decisions for audit purposes
+
+---
+
+### 10. Safety & Disclaimer (MANDATORY)
+
+Display this disclaimer clearly in the app:
+
+> “This system provides decision support only and does not replace professional medical judgment.”
+
+---
+
+### 11. Success Criteria
+
+The prototype is successful if:
+- Patient complaints are structured consistently
+- Triage categories are explainable
+- Nurses can override AI decisions
+- No diagnosis or treatment suggestions are produced
+
+---
+
+### 12. Final Instruction
+
+Build the simplest working version that demonstrates:
+- AI-assisted intake
+- RAG-grounded triage
+- Human-in-the-loop validation
+
+Avoid overengineering.
+
+---
+
+## HOW TO USE THIS PROMPT
+
+1. Paste this entire prompt into Replit AI App Builder
+2. Let it scaffold the app
+3. Iterate only on UI polish and data persistence
+
+---
+
+## VERY IMPORTANT (PM ADVICE)
+
+When you show this in your portfolio, say:
+
+> “I constrained the AI deliberately to reduce clinical risk and improve trust.”
+
+That sentence alone elevates the project.
+
+---
+
+If you want, next I can:
+- Break this into **Replit step-by-step build prompts**
+- Help you **debug or refine the AI outputs**
+- Write the **README.md for GitHub**
+- Create **demo scripts for interviews**
+
+Tell me the next step.

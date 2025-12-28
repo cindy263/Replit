@@ -1,24 +1,38 @@
-import { pgTable, text, serial, timestamp, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const urgencyEnum = ["low", "medium", "high", "critical"] as const;
 export const statusEnum = ["pending", "reviewed", "finalized"] as const;
+export const triageCategoryEnum = ["routine", "priority", "emergency"] as const;
+export const confidenceLevelEnum = ["low", "medium", "high"] as const;
 
 export const complaints = pgTable("complaints", {
   id: serial("id").primaryKey(),
   patientName: text("patient_name").notNull(),
   description: text("description").notNull(), // Raw complaints
   
+  // Structured Intake Fields
+  chiefComplaint: text("chief_complaint"),
+  symptoms: jsonb("symptoms").default([]), // Array of symptoms
+  symptomDuration: text("symptom_duration"), // e.g., "2 hours", "3 days"
+  riskFlags: jsonb("risk_flags").default([]), // Array of detected risk flags
+  
   // AI Analysis fields
   summary: text("summary"),
   riskAnalysis: text("risk_analysis"),
   recommendedUrgency: text("recommended_urgency", { enum: urgencyEnum }),
+  confidenceLevel: text("confidence_level", { enum: confidenceLevelEnum }),
+  
+  // Deterministic Triage Output
+  triageCategory: text("triage_category", { enum: triageCategoryEnum }),
+  emergencyFlagsDetected: jsonb("emergency_flags_detected").default([]), // Array of matched emergency flags
   
   // Nurse/Doctor Review fields
   assignedUrgency: text("assigned_urgency", { enum: urgencyEnum }),
   status: text("status", { enum: statusEnum }).default("pending").notNull(),
   nurseNotes: text("nurse_notes"),
+  nurseOverride: boolean("nurse_override").default(false),
   doctorNotes: text("doctor_notes"),
   
   createdAt: timestamp("created_at").defaultNow(),
@@ -30,18 +44,28 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
   summary: true,
   riskAnalysis: true,
   recommendedUrgency: true,
+  confidenceLevel: true,
+  triageCategory: true,
+  emergencyFlagsDetected: true,
   assignedUrgency: true,
   status: true,
   nurseNotes: true,
-  doctorNotes: true
+  nurseOverride: true,
+  doctorNotes: true,
+  chiefComplaint: true,
+  symptoms: true,
+  symptomDuration: true,
+  riskFlags: true
 });
 
 export const updateComplaintSchema = createInsertSchema(complaints).pick({
   assignedUrgency: true,
   status: true,
   nurseNotes: true,
+  nurseOverride: true,
   doctorNotes: true,
-  summary: true // Allow editing summary
+  summary: true,
+  triageCategory: true
 }).partial();
 
 export type Complaint = typeof complaints.$inferSelect;
