@@ -9,8 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { format } from "date-fns";
-import { BrainCircuit, Loader2, CheckCircle, Clock, AlertTriangle } from "lucide-react";
+import { BrainCircuit, Loader2, CheckCircle, Clock, AlertTriangle, ChevronDown, AlertCircle } from "lucide-react";
 import type { Complaint } from "@shared/schema";
 
 export default function NurseDashboard() {
@@ -105,6 +106,11 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
   const [urgency, setUrgency] = useState<string>("");
   const [summary, setSummary] = useState("");
   const [notes, setNotes] = useState("");
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    complaint: false,
+    riskFlags: false,
+    analysis: false,
+  });
 
   if (!complaint) return null;
 
@@ -113,6 +119,13 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
     setSummary(complaint.summary);
     setUrgency(complaint.recommendedUrgency || "medium");
   }
+
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
 
   const handleTriage = () => {
     updateMutation.mutate({
@@ -130,97 +143,230 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
     });
   };
 
+  const hasRiskFlags = complaint.riskFlags && complaint.riskFlags.length > 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
-        <DialogHeader className="p-6 pb-2 border-b">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-display">Triage Assessment</DialogTitle>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-500">Patient:</span>
-              <span className="font-bold bg-slate-100 px-3 py-1 rounded-full">{complaint.patientName}</span>
+      <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col p-0 gap-0">
+        {/* Header */}
+        <DialogHeader className="px-6 py-5 border-b bg-gradient-to-r from-blue-50 to-slate-50">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <DialogTitle className="text-2xl font-display">Patient Triage Review</DialogTitle>
+              <DialogDescription className="text-base mt-1">Review AI summary and finalize triage assignment.</DialogDescription>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-slate-500 font-medium">PATIENT ID</p>
+              <p className="text-lg font-bold text-slate-900">{complaint.patientName}</p>
             </div>
           </div>
-          <DialogDescription>Review AI insights and finalize triage category.</DialogDescription>
         </DialogHeader>
-        
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-8 bg-slate-50/50">
-          {/* Left Column: Patient Data & AI Analysis */}
-          <div className="space-y-6">
-            <div className="bg-white p-5 rounded-xl border shadow-sm">
-              <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Original Complaint</h4>
-              <p className="text-slate-800 leading-relaxed">{complaint.description}</p>
-            </div>
 
-            <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100">
-              <div className="flex items-center gap-2 mb-3 text-blue-700">
-                <BrainCircuit className="h-5 w-5" />
-                <h4 className="font-bold text-sm uppercase tracking-wider">AI Risk Analysis</h4>
-              </div>
-              <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">
-                {complaint.riskAnalysis || "Analysis pending..."}
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Nurse Actions */}
-          <div className="space-y-6">
-             <div className="space-y-2">
-              <Label className="text-slate-700 font-bold">Clinical Summary (Editable)</Label>
-              <Textarea 
-                value={summary} 
-                onChange={(e) => setSummary(e.target.value)}
-                className="bg-white min-h-[100px]"
-              />
-              <p className="text-xs text-slate-500">AI-generated summary. Edit if inaccurate.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-700 font-bold">Assign Urgency</Label>
-              <div className="flex items-center gap-4 p-4 bg-white rounded-xl border">
-                <div className="flex-1">
-                  <span className="text-xs font-semibold text-slate-500 uppercase block mb-1">AI Recommendation</span>
+        {/* Two-Pane Layout */}
+        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-3 gap-0">
+          {/* LEFT PANE: AI Summary & Analysis */}
+          <ScrollArea className="lg:col-span-2 border-r bg-white">
+            <div className="p-6 space-y-4">
+              {/* AI Recommended Urgency - Essential Info First */}
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 p-5 rounded-xl">
+                <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">AI Recommendation</p>
+                <div className="flex items-baseline gap-3">
                   <UrgencyBadge level={complaint.recommendedUrgency} />
+                  <span className="text-sm text-blue-900">
+                    {complaint.confidenceLevel ? `Confidence: ${Math.round(complaint.confidenceLevel * 100)}%` : ""}
+                  </span>
                 </div>
-                <div className="h-8 w-px bg-slate-200" />
-                <div className="flex-1">
-                   <Select value={urgency} onValueChange={setUrgency}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select level" />
+              </div>
+
+              {/* Risk Flags - High Priority */}
+              {hasRiskFlags && (
+                <div className={`border rounded-xl overflow-hidden ${
+                  complaint.emergencyFlagsDetected ? 'border-orange-300 bg-orange-50' : 'border-amber-200 bg-amber-50'
+                }`}>
+                  <Collapsible defaultOpen={true}>
+                    <CollapsibleTrigger asChild>
+                      <button className="w-full px-5 py-4 flex items-center justify-between hover:opacity-80 transition-opacity">
+                        <div className="flex items-center gap-3">
+                          <AlertCircle className={`h-5 w-5 ${
+                            complaint.emergencyFlagsDetected ? 'text-orange-600' : 'text-amber-600'
+                          }`} />
+                          <div className="text-left">
+                            <p className={`text-sm font-bold ${
+                              complaint.emergencyFlagsDetected ? 'text-orange-900' : 'text-amber-900'
+                            }`}>
+                              {complaint.emergencyFlagsDetected ? 'Emergency Flags Detected' : 'Risk Indicators Present'}
+                            </p>
+                            <p className={`text-xs ${
+                              complaint.emergencyFlagsDetected ? 'text-orange-700' : 'text-amber-700'
+                            }`}>
+                              {complaint.riskFlags?.length} flag(s)
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronDown className="h-4 w-4 transition-transform" />
+                      </button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="border-t border-inherit px-5 py-4 space-y-2">
+                      {complaint.riskFlags?.map((flag, idx) => (
+                        <div key={idx} className={`flex items-start gap-2 text-sm ${
+                          complaint.emergencyFlagsDetected ? 'text-orange-800' : 'text-amber-800'
+                        }`}>
+                          <span className="mt-1">•</span>
+                          <span>{flag}</span>
+                        </div>
+                      ))}
+                    </CollapsibleContent>
+                  </Collapsible>
+                </div>
+              )}
+
+              {/* Original Complaint */}
+              <Collapsible open={expandedSections.complaint} onOpenChange={() => toggleSection('complaint')}>
+                <CollapsibleTrigger asChild>
+                  <button className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-between">
+                    <p className="text-sm font-semibold text-slate-900">Patient's Original Complaint</p>
+                    <ChevronDown className={`h-4 w-4 transition-transform ${expandedSections.complaint ? 'rotate-180' : ''}`} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="px-5 py-4 border-l-4 border-slate-300 bg-white mt-2">
+                  <p className="text-slate-700 leading-relaxed text-sm">{complaint.description}</p>
+                </CollapsibleContent>
+              </Collapsible>
+
+              {/* AI Risk Analysis */}
+              <Collapsible open={expandedSections.analysis} onOpenChange={() => toggleSection('analysis')}>
+                <CollapsibleTrigger asChild>
+                  <button className="w-full px-5 py-4 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition-colors flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <BrainCircuit className="h-4 w-4 text-blue-600" />
+                      <p className="text-sm font-semibold text-blue-900">AI Risk Analysis</p>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 text-blue-600 transition-transform ${expandedSections.analysis ? 'rotate-180' : ''}`} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="px-5 py-4 border-l-4 border-blue-300 bg-blue-50 mt-2">
+                  <p className="text-slate-700 leading-relaxed text-sm whitespace-pre-line">
+                    {complaint.riskAnalysis || "Analysis pending..."}
+                  </p>
+                </CollapsibleContent>
+              </Collapsible>
+
+              {/* Extracted Symptoms */}
+              {complaint.symptoms && complaint.symptoms.length > 0 && (
+                <Collapsible>
+                  <CollapsibleTrigger asChild>
+                    <button className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-between">
+                      <p className="text-sm font-semibold text-slate-900">Extracted Symptoms ({complaint.symptoms.length})</p>
+                      <ChevronDown className="h-4 w-4 transition-transform" />
+                    </button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="px-5 py-4 bg-white mt-2 border border-slate-200 rounded-xl">
+                    <div className="flex flex-wrap gap-2">
+                      {complaint.symptoms.map((symptom, idx) => (
+                        <Badge key={idx} variant="secondary" className="text-xs">
+                          {symptom}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              )}
+            </div>
+          </ScrollArea>
+
+          {/* RIGHT PANE: Decision Controls */}
+          <div className="bg-white lg:bg-slate-50 border-t lg:border-t-0 overflow-y-auto">
+            <ScrollArea className="h-full">
+              <div className="p-6 space-y-6">
+                {/* Urgency Decision - Primary Action */}
+                <div className="space-y-3">
+                  <Label className="text-base font-bold text-slate-900">Assign Urgency Level</Label>
+                  <Select value={urgency} onValueChange={setUrgency}>
+                    <SelectTrigger className="h-12 bg-white border-2 border-slate-300 focus:border-blue-500">
+                      <SelectValue placeholder="Select urgency level..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="low">Low (Green)</SelectItem>
-                      <SelectItem value="medium">Medium (Yellow)</SelectItem>
-                      <SelectItem value="high">High (Orange)</SelectItem>
-                      <SelectItem value="critical">Critical (Red)</SelectItem>
+                      <SelectItem value="low">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-green-500" />
+                          Low (Routine Care)
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="medium">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-yellow-500" />
+                          Medium (Priority)
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="high">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-orange-500" />
+                          High (Urgent)
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="critical">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-red-500" />
+                          Critical (Emergency)
+                        </div>
+                      </SelectItem>
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-slate-500">AI suggests: <strong>{complaint.recommendedUrgency}</strong></p>
+                </div>
+
+                {/* Clinical Summary */}
+                <div className="space-y-3">
+                  <Label className="text-base font-bold text-slate-900">Clinical Summary</Label>
+                  <Textarea
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    placeholder="Review and edit the AI summary as needed..."
+                    className="min-h-[120px] bg-white border-2 border-slate-300 focus:border-blue-500 resize-none text-sm"
+                    data-testid="textarea-clinical-summary"
+                  />
+                  <p className="text-xs text-slate-500">Edit if needed before sending to physician.</p>
+                </div>
+
+                {/* Nurse Notes */}
+                <div className="space-y-3">
+                  <Label className="text-base font-bold text-slate-900">Nurse Notes</Label>
+                  <Textarea
+                    placeholder="Add clinical observations, physical exam findings, or override reasons..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="min-h-[100px] bg-white border-2 border-slate-300 focus:border-blue-500 resize-none text-sm"
+                    data-testid="textarea-nurse-notes"
+                  />
+                  <p className="text-xs text-slate-500">Required if overriding AI recommendation.</p>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="space-y-3 pt-4 border-t border-slate-200">
+                  <Button
+                    onClick={handleTriage}
+                    disabled={updateMutation.isPending || !urgency}
+                    className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold gap-2"
+                    data-testid="button-accept-triage"
+                  >
+                    {updateMutation.isPending ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" /> Processing...</>
+                    ) : (
+                      <><CheckCircle className="h-4 w-4" /> Accept Triage</>
+                    )}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => onOpenChange(false)}
+                    className="w-full h-10"
+                    data-testid="button-cancel-triage"
+                  >
+                    Cancel Review
+                  </Button>
                 </div>
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-700 font-bold">Nurse Notes</Label>
-              <Textarea 
-                placeholder="Add clinical observations..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="bg-white"
-              />
-            </div>
+            </ScrollArea>
           </div>
-        </div>
-
-        <div className="p-6 bg-white border-t flex justify-end gap-3">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button 
-            onClick={handleTriage} 
-            disabled={updateMutation.isPending}
-            className="bg-primary hover:bg-primary/90 px-8"
-          >
-            {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
-            Confirm Triage
-          </Button>
         </div>
       </DialogContent>
     </Dialog>
