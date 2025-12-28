@@ -37,6 +37,17 @@ export const complaints = pgTable("complaints", {
   triageCategory: text("triage_category", { enum: triageCategoryEnum }),
   emergencyFlagsDetected: jsonb("emergency_flags_detected").default([]), // Array of matched emergency flags
   
+  // Nurse-Captured Vitals (optional)
+  temperature: text("temperature"), // in Celsius
+  bloodPressureSystolic: integer("blood_pressure_systolic"), // mmHg
+  bloodPressureDiastolic: integer("blood_pressure_diastolic"), // mmHg
+  heartRate: integer("heart_rate"), // bpm
+  respiratoryRate: integer("respiratory_rate"), // breaths/min
+  oxygenSaturation: integer("oxygen_saturation"), // percentage (0-100)
+  
+  // Medical History (optional)
+  medicalHistory: text("medical_history"), // free text or structured data
+  
   // Nurse/Doctor Review fields
   assignedUrgency: text("assigned_urgency", { enum: urgencyEnum }),
   status: text("status", { enum: statusEnum }).default("pending").notNull(),
@@ -82,7 +93,14 @@ export const updateComplaintSchema = createInsertSchema(complaints).pick({
   nurseOverride: true,
   doctorNotes: true,
   summary: true,
-  triageCategory: true
+  triageCategory: true,
+  temperature: true,
+  bloodPressureSystolic: true,
+  bloodPressureDiastolic: true,
+  heartRate: true,
+  respiratoryRate: true,
+  oxygenSaturation: true,
+  medicalHistory: true
 }).partial();
 
 export type Complaint = typeof complaints.$inferSelect;
