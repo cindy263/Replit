@@ -35,7 +35,10 @@ export const complaints = pgTable("complaints", {
   nurseOverride: boolean("nurse_override").default(false),
   doctorNotes: text("doctor_notes"),
   
+  // Flow tracking timestamps
   createdAt: timestamp("created_at").defaultNow(),
+  nurseReviewedAt: timestamp("nurse_reviewed_at"),
+  doctorReviewedAt: timestamp("doctor_reviewed_at"),
 });
 
 export const insertComplaintSchema = createInsertSchema(complaints).omit({ 
@@ -55,7 +58,9 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
   chiefComplaint: true,
   symptoms: true,
   symptomDuration: true,
-  riskFlags: true
+  riskFlags: true,
+  nurseReviewedAt: true,
+  doctorReviewedAt: true
 });
 
 export const updateComplaintSchema = createInsertSchema(complaints).pick({
@@ -71,5 +76,17 @@ export const updateComplaintSchema = createInsertSchema(complaints).pick({
 export type Complaint = typeof complaints.$inferSelect;
 export type InsertComplaint = z.infer<typeof insertComplaintSchema>;
 export type UpdateComplaint = z.infer<typeof updateComplaintSchema>;
+
+// Operations Statistics Type
+export type OperationsStats = {
+  totalPatients: number;
+  patientsByStatus: Record<string, number>;
+  patientsByTriage: Record<string, number>;
+  averageWaitTimeToNurse: number; // minutes
+  averageWaitTimeToDcotor: number; // minutes
+  emergencyCount: number;
+  priorityCount: number;
+  routineCount: number;
+};
 
 export * from "./models/chat";

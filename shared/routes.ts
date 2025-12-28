@@ -59,6 +59,24 @@ export const api = {
       },
     },
   },
+  operations: {
+    stats: {
+      method: 'GET' as const,
+      path: '/api/operations/stats',
+      responses: {
+        200: z.object({
+          totalPatients: z.number(),
+          patientsByStatus: z.record(z.string(), z.number()),
+          patientsByTriage: z.record(z.string(), z.number()),
+          averageWaitTimeToNurse: z.number(),
+          averageWaitTimeToDcotor: z.number(),
+          emergencyCount: z.number(),
+          priorityCount: z.number(),
+          routineCount: z.number(),
+        }),
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

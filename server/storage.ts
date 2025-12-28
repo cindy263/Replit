@@ -16,6 +16,16 @@ export interface IStorage {
     recommendedUrgency?: string 
   }): Promise<Complaint>;
   updateComplaint(id: number, updates: UpdateComplaint): Promise<Complaint>;
+  getOperationsStats(): Promise<{
+    totalPatients: number;
+    patientsByStatus: Record<string, number>;
+    patientsByTriage: Record<string, number>;
+    averageWaitTimeToNurse: number;
+    averageWaitTimeToDcotor: number;
+    emergencyCount: number;
+    priorityCount: number;
+    routineCount: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -41,11 +51,71 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateComplaint(id: number, updates: UpdateComplaint): Promise<Complaint> {
+    const enrichedUpdates: any = { ...updates };
+    
+    if (updates.status === "reviewed") {
+      enrichedUpdates.nurseReviewedAt = new Date();
+    }
+    if (updates.status === "finalized") {
+      enrichedUpdates.doctorReviewedAt = new Date();
+    }
+
     const [updated] = await db.update(complaints)
-      .set(updates)
+      .set(enrichedUpdates)
       .where(eq(complaints.id, id))
       .returning();
     return updated;
+  }
+
+  async getOperationsStats() {
+    const allComplaints = await db.select().from(complaints);
+    
+    // Count by status
+    const patientsByStatus: Record<string, number> = {
+      pending: 0,
+      reviewed: 0,
+      finalized: 0
+    };
+    
+    // Count by triage
+    const patientsByTriage: Record<string, number> = {
+      routine: 0,
+      priority: 0,
+      emergency: 0
+    };
+
+    let totalWaitTimeToNurse = 0;
+    let completedNurseReviews = 0;
+    let totalWaitTimeToDcotor = 0;
+    let completedDoctorReviews = 0;
+
+    allComplaints.forEach(complaint => {
+      patientsByStatus[complaint.status]++;
+      patientsByTriage[complaint.triageCategory || "routine"]++;
+
+      // Calculate wait time to nurse
+      if (complaint.nurseReviewedAt && complaint.createdAt) {
+        totalWaitTimeToNurse += (complaint.nurseReviewedAt.getTime() - complaint.createdAt.getTime()) / (1000 * 60);
+        completedNurseReviews++;
+      }
+
+      // Calculate wait time to doctor
+      if (complaint.doctorReviewedAt && complaint.nurseReviewedAt) {
+        totalWaitTimeToDcotor += (complaint.doctorReviewedAt.getTime() - complaint.nurseReviewedAt.getTime()) / (1000 * 60);
+        completedDoctorReviews++;
+      }
+    });
+
+    return {
+      totalPatients: allComplaints.length,
+      patientsByStatus,
+      patientsByTriage,
+      averageWaitTimeToNurse: completedNurseReviews > 0 ? Math.round(totalWaitTimeToNurse / completedNurseReviews) : 0,
+      averageWaitTimeToDcotor: completedDoctorReviews > 0 ? Math.round(totalWaitTimeToDcotor / completedDoctorReviews) : 0,
+      emergencyCount: patientsByTriage.emergency,
+      priorityCount: patientsByTriage.priority,
+      routineCount: patientsByTriage.routine,
+    };
   }
 }
 

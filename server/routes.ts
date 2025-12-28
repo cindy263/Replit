@@ -258,5 +258,16 @@ export async function registerRoutes(
     }
   });
 
+  // Operations Manager API
+  app.get(api.operations.stats.path, async (req, res) => {
+    try {
+      const stats = await storage.getOperationsStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Operations stats error:", error);
+      res.status(500).json({ message: "Failed to fetch operations stats" });
+    }
+  });
+
   return httpServer;
 }

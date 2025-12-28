@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { User, Stethoscope, Activity, ArrowRight } from "lucide-react";
+import { User, Stethoscope, Activity, BarChart3, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Home() {
@@ -21,7 +21,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl px-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-6xl px-4">
         <RoleCard
           href="/patient"
           title="Patient"
@@ -45,6 +45,15 @@ export default function Home() {
           icon={Activity}
           color="bg-indigo-500"
           delay={0.2}
+        />
+        <RoleCard
+          href="/operations"
+          title="Operations"
+          description="Monitor patient flow, wait times, and hospital metrics."
+          icon={BarChart3}
+          color="bg-orange-500"
+          delay={0.3}
+          data-testid="link-operations"
         />
       </div>
     </div>
