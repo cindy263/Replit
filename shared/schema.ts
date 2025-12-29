@@ -81,10 +81,9 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
   riskFlags: true,
   nurseReviewedAt: true,
   doctorReviewedAt: true
-}).refine(
-  (data) => data.age > 0 && data.age <= 150,
-  { message: "Age must be between 1 and 150", path: ["age"] }
-);
+}).extend({
+  age: z.coerce.number().int().min(1).max(150)
+});
 
 export const updateComplaintSchema = createInsertSchema(complaints).pick({
   assignedUrgency: true,
