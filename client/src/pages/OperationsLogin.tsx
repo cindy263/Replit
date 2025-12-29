@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Lock, ArrowLeft } from "lucide-react";
 
 interface OperationsLoginProps {
-  onAuthenticate: (password: string) => boolean;
+  onAuthenticate: (password: string) => Promise<boolean>;
 }
 
 export default function OperationsLogin({ onAuthenticate }: OperationsLoginProps) {
@@ -20,7 +20,8 @@ export default function OperationsLogin({ onAuthenticate }: OperationsLoginProps
     e.preventDefault();
     setIsLoading(true);
 
-    if (onAuthenticate(password)) {
+    const success = await onAuthenticate(password);
+    if (success) {
       toast({
         title: "Authenticated",
         description: "Access granted to operations dashboard",
@@ -82,9 +83,6 @@ export default function OperationsLogin({ onAuthenticate }: OperationsLoginProps
             Back to Home
           </Button>
 
-          <div className="text-xs text-muted-foreground text-center bg-slate-100 dark:bg-slate-900 p-3 rounded">
-            <p>Demo password: <code className="font-mono">admin123</code></p>
-          </div>
         </div>
       </Card>
     </div>

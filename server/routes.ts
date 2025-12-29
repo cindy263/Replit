@@ -3,6 +3,9 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+
+// Operations password from environment variable
+const OPERATIONS_PASSWORD = process.env.OPERATIONS_PASSWORD || "changeme";
 import OpenAI from "openai";
 
 // Initialize OpenAI client - Replit AI integration handles the key automatically
@@ -255,6 +258,16 @@ export async function registerRoutes(
         });
       }
       res.status(500).json({ message: "Update failed" });
+    }
+  });
+
+  // Operations Authentication
+  app.post("/api/auth/login", (req, res) => {
+    const { password } = req.body;
+    if (password === OPERATIONS_PASSWORD) {
+      res.json({ success: true });
+    } else {
+      res.status(401).json({ success: false, message: "Invalid password" });
     }
   });
 

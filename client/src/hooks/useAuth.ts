@@ -1,14 +1,12 @@
 import { useState, useEffect } from "react";
 
 const AUTH_KEY = "operations_auth";
-const OPERATIONS_PASSWORD = "admin123"; // Default password for operations manager
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is already authenticated
     const stored = localStorage.getItem(AUTH_KEY);
     if (stored === "true") {
       setIsAuthenticated(true);
@@ -16,13 +14,23 @@ export function useAuth() {
     setIsLoading(false);
   }, []);
 
-  const login = (password: string) => {
-    if (password === OPERATIONS_PASSWORD) {
-      setIsAuthenticated(true);
-      localStorage.setItem(AUTH_KEY, "true");
-      return true;
+  const login = async (password: string): Promise<boolean> => {
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      
+      if (response.ok) {
+        setIsAuthenticated(true);
+        localStorage.setItem(AUTH_KEY, "true");
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
     }
-    return false;
   };
 
   const logout = () => {
