@@ -143,7 +143,7 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
     });
   };
 
-  const hasRiskFlags = complaint.riskFlags && complaint.riskFlags.length > 0;
+  const hasRiskFlags = Array.isArray(complaint.riskFlags) && complaint.riskFlags.length > 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -181,33 +181,33 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
               {/* Patient Summary */}
               <div className="bg-white border border-slate-200 p-5 rounded-xl">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Patient Intake Summary</p>
-                <p className="text-slate-800 font-medium leading-relaxed">
+                <div className="text-slate-800 font-medium leading-relaxed">
                   {complaint.formattedSummary || `Patient ${complaint.patientName}, ${complaint.age} year old ${complaint.sex} complained of symptoms described below.`}
-                </p>
+                </div>
               </div>
 
               {/* Risk Flags - High Priority */}
               {hasRiskFlags && (
                 <div className={`border rounded-xl overflow-hidden ${
-                  complaint.emergencyFlagsDetected ? 'border-orange-300 bg-orange-50' : 'border-amber-200 bg-amber-50'
+                  Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'border-orange-300 bg-orange-50' : 'border-amber-200 bg-amber-50'
                 }`}>
                   <Collapsible defaultOpen={true}>
                     <CollapsibleTrigger asChild>
                       <button className="w-full px-5 py-4 flex items-center justify-between hover:opacity-80 transition-opacity">
                         <div className="flex items-center gap-3">
                           <AlertCircle className={`h-5 w-5 ${
-                            complaint.emergencyFlagsDetected ? 'text-orange-600' : 'text-amber-600'
+                            Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'text-orange-600' : 'text-amber-600'
                           }`} />
                           <div className="text-left">
                             <p className={`text-sm font-bold ${
-                              complaint.emergencyFlagsDetected ? 'text-orange-900' : 'text-amber-900'
+                              Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'text-orange-900' : 'text-amber-900'
                             }`}>
-                              {complaint.emergencyFlagsDetected ? 'Emergency Flags Detected' : 'Risk Indicators Present'}
+                              {Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'Emergency Flags Detected' : 'Risk Indicators Present'}
                             </p>
                             <p className={`text-xs ${
-                              complaint.emergencyFlagsDetected ? 'text-orange-700' : 'text-amber-700'
+                              Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'text-orange-700' : 'text-amber-700'
                             }`}>
-                              {complaint.riskFlags?.length} flag(s)
+                              {(complaint.riskFlags as string[])?.length} flag(s)
                             </p>
                           </div>
                         </div>
@@ -215,9 +215,9 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                       </button>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="border-t border-inherit px-5 py-4 space-y-2">
-                      {complaint.riskFlags?.map((flag, idx) => (
+                      {(complaint.riskFlags as string[])?.map((flag, idx) => (
                         <div key={idx} className={`flex items-start gap-2 text-sm ${
-                          complaint.emergencyFlagsDetected ? 'text-orange-800' : 'text-amber-800'
+                          Array.isArray(complaint.emergencyFlagsDetected) && complaint.emergencyFlagsDetected.length > 0 ? 'text-orange-800' : 'text-amber-800'
                         }`}>
                           <span className="mt-1">•</span>
                           <span>{flag}</span>
@@ -253,14 +253,14 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="px-5 py-4 border-l-4 border-blue-300 bg-blue-50 mt-2">
-                  <p className="text-slate-700 leading-relaxed text-sm whitespace-pre-line">
+                  <div className="text-slate-700 leading-relaxed text-sm whitespace-pre-line">
                     {complaint.riskAnalysis || "Analysis pending..."}
-                  </p>
+                  </div>
                 </CollapsibleContent>
               </Collapsible>
 
               {/* Extracted Symptoms */}
-              {complaint.symptoms && complaint.symptoms.length > 0 && (
+              {Array.isArray(complaint.symptoms) && complaint.symptoms.length > 0 && (
                 <Collapsible>
                   <CollapsibleTrigger asChild>
                     <button className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-between">
@@ -270,7 +270,7 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                   </CollapsibleTrigger>
                   <CollapsibleContent className="px-5 py-4 bg-white mt-2 border border-slate-200 rounded-xl">
                     <div className="flex flex-wrap gap-2">
-                      {complaint.symptoms.map((symptom, idx) => (
+                      {(complaint.symptoms as string[]).map((symptom, idx) => (
                         <Badge key={idx} variant="secondary" className="text-xs">
                           {symptom}
                         </Badge>

@@ -15,7 +15,12 @@ export interface IStorage {
     formattedSummary?: string,
     riskAnalysis?: string, 
     recommendedUrgency?: string,
-    triageReason?: string
+    confidenceLevel?: string,
+    triageReason?: string,
+    symptoms?: string[],
+    riskFlags?: string[],
+    triageCategory?: "routine" | "priority" | "emergency",
+    emergencyFlagsDetected?: string[]
   }): Promise<Complaint>;
   updateComplaint(id: number, updates: UpdateComplaint): Promise<Complaint>;
   getOperationsStats(): Promise<{
@@ -48,7 +53,12 @@ export class DatabaseStorage implements IStorage {
     formattedSummary?: string,
     riskAnalysis?: string, 
     recommendedUrgency?: string,
-    triageReason?: string
+    confidenceLevel?: string,
+    triageReason?: string,
+    symptoms?: string[],
+    riskFlags?: string[],
+    triageCategory?: "routine" | "priority" | "emergency",
+    emergencyFlagsDetected?: string[]
   }): Promise<Complaint> {
     const [newComplaint] = await db.insert(complaints).values(complaint).returning();
     return newComplaint;
