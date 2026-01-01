@@ -106,6 +106,16 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
   const [urgency, setUrgency] = useState<string>("");
   const [summary, setSummary] = useState("");
   const [notes, setNotes] = useState("");
+  const [vitals, setVitals] = useState({
+    temp: "",
+    weight: "",
+    height: "",
+    bps: "",
+    bpd: "",
+    hr: "",
+    rr: "",
+    spo2: ""
+  });
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     complaint: false,
     riskFlags: false,
@@ -133,12 +143,30 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
       assignedUrgency: urgency as any,
       summary,
       nurseNotes: notes,
+      temperature: vitals.temp,
+      weight: vitals.weight,
+      height: vitals.height,
+      bloodPressureSystolic: vitals.bps ? parseInt(vitals.bps) : undefined,
+      bloodPressureDiastolic: vitals.bpd ? parseInt(vitals.bpd) : undefined,
+      heartRate: vitals.hr ? parseInt(vitals.hr) : undefined,
+      respiratoryRate: vitals.rr ? parseInt(vitals.rr) : undefined,
+      oxygenSaturation: vitals.spo2 ? parseInt(vitals.spo2) : undefined,
       status: "reviewed"
     }, {
       onSuccess: () => {
         onOpenChange(false);
         setSummary("");
         setNotes("");
+        setVitals({
+          temp: "",
+          weight: "",
+          height: "",
+          bps: "",
+          bpd: "",
+          hr: "",
+          rr: "",
+          spo2: ""
+        });
       }
     });
   };
@@ -347,6 +375,45 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                     data-testid="textarea-nurse-notes"
                   />
                   <p className="text-xs text-slate-500">Required if overriding AI recommendation.</p>
+                </div>
+
+                {/* Patient Vitals */}
+                <div className="space-y-4 pt-4 border-t border-slate-200">
+                  <Label className="text-base font-bold text-slate-900">Clinical Vitals</Label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="temp" className="text-xs font-semibold uppercase text-slate-500">Temp (°C)</Label>
+                      <Input id="temp" value={vitals.temp} onChange={(e) => setVitals({...vitals, temp: e.target.value})} placeholder="36.5" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="hr" className="text-xs font-semibold uppercase text-slate-500">Heart Rate (bpm)</Label>
+                      <Input id="hr" type="number" value={vitals.hr} onChange={(e) => setVitals({...vitals, hr: e.target.value})} placeholder="72" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="bps" className="text-xs font-semibold uppercase text-slate-500">BP Systolic</Label>
+                      <Input id="bps" type="number" value={vitals.bps} onChange={(e) => setVitals({...vitals, bps: e.target.value})} placeholder="120" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="bpd" className="text-xs font-semibold uppercase text-slate-500">BP Diastolic</Label>
+                      <Input id="bpd" type="number" value={vitals.bpd} onChange={(e) => setVitals({...vitals, bpd: e.target.value})} placeholder="80" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="weight" className="text-xs font-semibold uppercase text-slate-500">Weight (kg)</Label>
+                      <Input id="weight" value={vitals.weight} onChange={(e) => setVitals({...vitals, weight: e.target.value})} placeholder="70" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="height" className="text-xs font-semibold uppercase text-slate-500">Height (cm)</Label>
+                      <Input id="height" value={vitals.height} onChange={(e) => setVitals({...vitals, height: e.target.value})} placeholder="175" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="rr" className="text-xs font-semibold uppercase text-slate-500">Resp Rate</Label>
+                      <Input id="rr" type="number" value={vitals.rr} onChange={(e) => setVitals({...vitals, rr: e.target.value})} placeholder="16" className="bg-white" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="spo2" className="text-xs font-semibold uppercase text-slate-500">SpO2 (%)</Label>
+                      <Input id="spo2" type="number" value={vitals.spo2} onChange={(e) => setVitals({...vitals, spo2: e.target.value})} placeholder="98" className="bg-white" />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Action Buttons */}

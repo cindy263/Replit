@@ -41,6 +41,8 @@ export const complaints = pgTable("complaints", {
   
   // Nurse-Captured Vitals (optional)
   temperature: text("temperature"), // in Celsius
+  weight: text("weight"), // in kg
+  height: text("height"), // in cm
   bloodPressureSystolic: integer("blood_pressure_systolic"), // mmHg
   bloodPressureDiastolic: integer("blood_pressure_diastolic"), // mmHg
   heartRate: integer("heart_rate"), // bpm
@@ -96,6 +98,8 @@ export const updateComplaintSchema = createInsertSchema(complaints).pick({
   summary: true,
   triageCategory: true,
   temperature: true,
+  weight: true,
+  height: true,
   bloodPressureSystolic: true,
   bloodPressureDiastolic: true,
   heartRate: true,

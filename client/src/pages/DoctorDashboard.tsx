@@ -153,8 +153,33 @@ function ReviewDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                 <p className="text-sm text-slate-700">{complaint.nurseNotes || "No notes provided."}</p>
               </div>
               <div className="bg-slate-50 p-4 rounded-xl border">
-                <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">AI Risk Factors</h4>
-                <p className="text-sm text-slate-700">{complaint.riskAnalysis}</p>
+                <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Patient Vitals</h4>
+                <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm">
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">Temp:</span>
+                    <span className="font-medium">{complaint.temperature || "--"} °C</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">HR:</span>
+                    <span className="font-medium">{complaint.heartRate || "--"} bpm</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">BP:</span>
+                    <span className="font-medium">{complaint.bloodPressureSystolic || "--"}/{complaint.bloodPressureDiastolic || "--"}</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">SpO2:</span>
+                    <span className="font-medium">{complaint.oxygenSaturation || "--"}%</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">Weight:</span>
+                    <span className="font-medium">{complaint.weight || "--"} kg</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-1">
+                    <span className="text-slate-500">Height:</span>
+                    <span className="font-medium">{complaint.height || "--"} cm</span>
+                  </div>
+                </div>
               </div>
             </div>
             
