@@ -172,10 +172,18 @@ function TriageDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
                 <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">AI Recommendation</p>
                 <div className="flex items-baseline gap-3">
                   <UrgencyBadge level={complaint.recommendedUrgency} />
-                  <span className="text-sm text-blue-900">
-                    {complaint.confidenceLevel ? `Confidence: ${Math.round(complaint.confidenceLevel * 100)}%` : ""}
+                  <span className="text-sm text-blue-900 font-medium">
+                    Reason: {complaint.triageReason || "Standard clinical assessment"}
                   </span>
                 </div>
+              </div>
+
+              {/* Patient Summary */}
+              <div className="bg-white border border-slate-200 p-5 rounded-xl">
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Patient Intake Summary</p>
+                <p className="text-slate-800 font-medium leading-relaxed">
+                  {complaint.formattedSummary || `Patient ${complaint.patientName}, ${complaint.age} year old ${complaint.sex} complained of symptoms described below.`}
+                </p>
               </div>
 
               {/* Risk Flags - High Priority */}

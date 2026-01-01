@@ -12,8 +12,10 @@ export interface IStorage {
   getComplaint(id: number): Promise<Complaint | undefined>;
   createComplaint(complaint: InsertComplaint & { 
     summary?: string, 
+    formattedSummary?: string,
     riskAnalysis?: string, 
-    recommendedUrgency?: string 
+    recommendedUrgency?: string,
+    triageReason?: string
   }): Promise<Complaint>;
   updateComplaint(id: number, updates: UpdateComplaint): Promise<Complaint>;
   getOperationsStats(): Promise<{
@@ -43,8 +45,10 @@ export class DatabaseStorage implements IStorage {
 
   async createComplaint(complaint: InsertComplaint & { 
     summary?: string, 
+    formattedSummary?: string,
     riskAnalysis?: string, 
-    recommendedUrgency?: string 
+    recommendedUrgency?: string,
+    triageReason?: string
   }): Promise<Complaint> {
     const [newComplaint] = await db.insert(complaints).values(complaint).returning();
     return newComplaint;

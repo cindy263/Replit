@@ -159,8 +159,18 @@ function ReviewDialog({ complaint, open, onOpenChange }: { complaint?: Complaint
             </div>
             
             <div className="bg-white p-4 rounded-xl border shadow-sm">
-              <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Clinical Summary</h4>
+              <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Patient Intake Summary</h4>
+              <p className="text-slate-900 font-medium leading-relaxed mb-4">
+                {complaint.formattedSummary || `Patient ${complaint.patientName}, ${complaint.age} year old ${complaint.sex} complained of symptoms described below.`}
+              </p>
+              <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Clinical Detail</h4>
               <p className="text-slate-800 leading-relaxed">{complaint.summary}</p>
+              {complaint.triageReason && (
+                <div className="mt-4 pt-4 border-t border-slate-100">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase mb-1">Triage Classification Reason</h4>
+                  <p className="text-sm text-slate-600 italic">{complaint.triageReason}</p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

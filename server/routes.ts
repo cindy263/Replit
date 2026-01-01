@@ -157,6 +157,7 @@ export async function registerRoutes(
       
       // AI Processing
       let summary = "Unable to process";
+      let formattedSummary = "Unable to process";
       let riskAnalysis = "Unable to process";
       let recommendedUrgency = "medium"; // Default
       let confidenceLevel = "medium";
@@ -176,22 +177,18 @@ export async function registerRoutes(
               OUTPUT FORMAT (JSON):
               {
                 "summary": "Concise clinical summary of the patient's complaint",
+                "formatted_summary": "A descriptive summary starting with 'Patient [Name], [Age] year old [Sex] complained of [Symptoms/Description]...'",
                 "risk_analysis": "Identification of possible risk indicators based on protocols",
                 "urgency": "one of [low, medium, high, critical]",
                 "confidence_level": "one of [low, medium, high]",
                 "symptoms": ["symptom1", "symptom2"],
                 "risk_flags": ["flag1", "flag2"],
                 "emergency_flags": ["flag1"] or empty array
-              }
-              
-              For emergency_flags, ONLY include flags from this list if present:
-              ${EMERGENCY_RED_FLAGS.map(f => `- ${f}`).join('\n')}
-              
-              Do NOT diagnose. Do NOT recommend treatments. Provide ONLY decision support.`
+              }`
             },
             {
               role: "user",
-              content: `Patient Name: ${input.patientName}\nComplaint: ${input.description}`
+              content: `Patient Name: ${input.patientName}\nAge: ${input.age}\nSex: ${input.sex}\nComplaint: ${input.description}`
             }
           ],
           response_format: { type: "json_object" }
@@ -201,6 +198,7 @@ export async function registerRoutes(
         if (content) {
           const result = JSON.parse(content);
           summary = result.summary;
+          formattedSummary = result.formatted_summary;
           riskAnalysis = result.risk_analysis;
           recommendedUrgency = result.urgency || "medium";
           confidenceLevel = result.confidence_level || "medium";
@@ -224,12 +222,14 @@ export async function registerRoutes(
       const complaint = await storage.createComplaint({
         ...input,
         summary,
+        formattedSummary,
         riskAnalysis,
         recommendedUrgency,
         confidenceLevel,
         symptoms: extractedSymptoms,
         riskFlags: extractedRiskFlags,
         triageCategory: triageDecision.triageCategory,
+        triageReason: triageDecision.reason,
         emergencyFlagsDetected
       });
       
