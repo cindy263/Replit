@@ -60,7 +60,9 @@ export class DatabaseStorage implements IStorage {
     triageCategory?: "routine" | "priority" | "emergency",
     emergencyFlagsDetected?: string[]
   }): Promise<Complaint> {
-    const [newComplaint] = await db.insert(complaints).values(complaint).returning();
+    const [lastComplaint] = await db.select().from(complaints).orderBy(desc(complaints.queueNumber)).limit(1);
+    const queueNumber = (lastComplaint?.queueNumber || 0) + 1;
+    const [newComplaint] = await db.insert(complaints).values({ ...complaint, queueNumber }).returning();
     return newComplaint;
   }
 

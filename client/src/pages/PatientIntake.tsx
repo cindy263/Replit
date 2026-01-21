@@ -119,7 +119,14 @@ export default function PatientIntake() {
             <p className="text-slate-600 mb-6 text-center leading-relaxed text-base">
               {t.completeMsg}
             </p>
-            <div className="bg-blue-50 rounded-xl p-4 border border-blue-100 mb-6">
+            <div className="bg-blue-50 rounded-xl p-6 border border-blue-100 mb-6 flex flex-col items-center justify-center">
+              <p className="text-sm text-slate-600 font-medium text-center uppercase tracking-wider mb-2">Your Queue Number</p>
+              <div className="w-24 h-24 rounded-full bg-blue-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg mb-4">
+                #{mutation.data?.queueNumber || "..."}
+              </div>
+              <p className="text-xl font-bold text-slate-900 text-center">{mutation.data?.patientName}</p>
+            </div>
+            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
               <p className="text-sm text-slate-600 font-medium text-center">{t.waitTimeLabel}</p>
               <p className="text-2xl font-bold text-slate-900 text-center">{t.waitTime}</p>
             </div>

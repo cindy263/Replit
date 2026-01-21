@@ -64,14 +64,25 @@ export default function NurseDashboard() {
 }
 
 function ComplaintCard({ complaint, onClick }: { complaint: Complaint; onClick: () => void }) {
+  const isPriority = complaint.recommendedUrgency === 'critical' || complaint.recommendedUrgency === 'high';
+
   return (
     <div 
       onClick={onClick}
       className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-200 cursor-pointer transition-all hover:shadow-md hover:border-primary/50 relative overflow-hidden"
     >
+      {isPriority && (
+        <div className="absolute top-0 left-0 w-1 h-full bg-red-500 animate-pulse" />
+      )}
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="font-bold text-lg text-slate-900">{complaint.patientName}</h3>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-xs font-mono font-bold bg-slate-50">#{complaint.queueNumber}</Badge>
+            <h3 className="font-bold text-lg text-slate-900">{complaint.patientName}</h3>
+            {isPriority && (
+              <div className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+            )}
+          </div>
           <p className="text-xs text-slate-400 font-medium flex items-center gap-1 mt-1">
             <Clock className="h-3 w-3" />
             {complaint.createdAt ? format(new Date(complaint.createdAt), "h:mm a") : 'Just now'}

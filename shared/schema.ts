@@ -35,6 +35,7 @@ export const complaints = pgTable("complaints", {
   
   // Deterministic Triage Output
   triageCategory: text("triage_category", { enum: triageCategoryEnum }),
+  queueNumber: integer("queue_number"),
   triageReason: text("triage_reason"),
   emergencyFlagsDetected: jsonb("emergency_flags_detected").default([]), // Array of matched emergency flags
   formattedSummary: text("formatted_summary"), // E.G. Patient John Isaac, 35 year old male complained of...
