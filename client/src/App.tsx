@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
 import PatientIntake from "@/pages/PatientIntake";
+import PublicWaitingRoom from "@/pages/PublicWaitingRoom";
 import NurseDashboard from "@/pages/NurseDashboard";
 import DoctorDashboard from "@/pages/DoctorDashboard";
 import ProtectedOperations from "@/pages/ProtectedOperations";
@@ -18,6 +19,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/patient" component={PatientIntake} />
+        <Route path="/waiting-room" component={PublicWaitingRoom} />
         <Route path="/nurse" component={NurseDashboard} />
         <Route path="/doctor" component={DoctorDashboard} />
         <Route path="/operations" component={ProtectedOperations} />

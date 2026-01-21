@@ -4,7 +4,7 @@ import { Activity, User, Stethoscope, ChevronRight } from "lucide-react";
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
-  const isRolePage = location === "/patient" || location === "/nurse" || location === "/doctor";
+  const isRolePage = location === "/patient" || location === "/nurse" || location === "/doctor" || location === "/waiting-room";
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -27,6 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   {location === "/patient" && <><User className="h-4 w-4" /> Patient Intake</>}
                   {location === "/nurse" && <><Stethoscope className="h-4 w-4" /> Nurse Station</>}
                   {location === "/doctor" && <><Activity className="h-4 w-4" /> Doctor Review</>}
+                  {location === "/waiting-room" && <><Activity className="h-4 w-4" /> Waiting Room</>}
                 </span>
               </div>
               <Link href="/" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
@@ -50,7 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       
-      <main className={`${location === "/" ? "max-w-full px-0 py-0" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"} animate-in fade-in slide-in-from-bottom-4 duration-500`}>
+      <main className={`${location === "/" || location === "/waiting-room" ? "max-w-full px-0 py-0" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"} animate-in fade-in slide-in-from-bottom-4 duration-500`}>
         {children}
       </main>
     </div>

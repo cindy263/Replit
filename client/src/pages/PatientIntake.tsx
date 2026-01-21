@@ -126,18 +126,6 @@ export default function PatientIntake() {
               </div>
               <p className="text-xl font-bold text-slate-900 text-center">{mutation.data?.patientName}</p>
             </div>
-            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
-              <p className="text-sm text-slate-600 font-medium text-center">{t.waitTimeLabel}</p>
-              <p className="text-2xl font-bold text-slate-900 text-center">{t.waitTime}</p>
-            </div>
-            <Button 
-              variant="outline" 
-              className="w-full text-base h-12"
-              onClick={() => window.location.reload()}
-              data-testid="button-new-checkin"
-            >
-              {t.newCheckIn}
-            </Button>
             <p className="text-xs text-slate-500 text-center mt-4 leading-relaxed">{t.disclaimer}</p>
           </motion.div>
         </div>

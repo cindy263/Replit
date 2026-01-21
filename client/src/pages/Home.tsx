@@ -42,18 +42,6 @@ export default function Home() {
             <p className="text-xl md:text-2xl text-slate-200 mb-10 max-w-3xl mx-auto leading-relaxed">
               Standardize patient intake with AI-powered protocols. Reduce wait times, minimize human error, and prioritize critical care.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/patient">
-                <button className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg transition-all shadow-xl shadow-blue-900/20 flex items-center justify-center gap-2">
-                  Start Patient Intake <ArrowRight className="w-5 h-5" />
-                </button>
-              </Link>
-              <Link href="/nurse">
-                <button className="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl font-bold text-lg transition-all backdrop-blur-md flex items-center justify-center gap-2">
-                  Nurse Portal
-                </button>
-              </Link>
-            </div>
           </motion.div>
         </div>
       </section>
