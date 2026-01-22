@@ -106,7 +106,8 @@ export const updateComplaintSchema = createInsertSchema(complaints).pick({
   heartRate: true,
   respiratoryRate: true,
   oxygenSaturation: true,
-  medicalHistory: true
+  medicalHistory: true,
+  queueNumber: true
 }).partial();
 
 export type Complaint = typeof complaints.$inferSelect;
